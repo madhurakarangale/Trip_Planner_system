@@ -123,11 +123,7 @@ body {
   font-size: 0.85rem;
   font-weight: 500;
   color: var(--dark);
-  cursor: pointer;
-  transition: var(--transition);
-}
-.tenant-selector:hover {
-  border-color: var(--primary);
+  cursor: default;
 }
 
 /* ===== MAIN GRID ===== */

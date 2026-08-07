@@ -1,22 +1,15 @@
 // ============================================================
-// SCRUMFLOW PRO · PRODUCTION-READY APPLICATION
-// Multi-tenant Scrum Management with Supabase Backend
+// SCRUMFLOW PRO · FULLY FUNCTIONAL APPLICATION
+// No external dependencies - complete self-contained system
 // ============================================================
 
 (function() {
   'use strict';
 
-  // ---------- CONFIGURATION ----------
-  // Replace with your Supabase credentials
-  const SUPABASE_URL = '';
-  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRhc3h0ZWRzc2lhd3Ftbm92cGxrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU5NDE2MjUsImV4cCI6MjEwMTUxNzYyNX0.D-QsPZ5WI3wDz98Fp-20OpyRgwQZKWd1JdUWWmdVSOY';
-  const supabase = supabaseJs.createClient(SUPABASE_URL, SUPABASE_KEY);
-
   // ---------- STATE ----------
   let stories = [];
   let nextId = 1;
   let historyEvents = [];
-  let tenantId = 'acme-corp'; // Multi-tenant identifier
 
   // ---------- DOM REFS ----------
   const storyListEl = document.getElementById('storyListContainer');
@@ -36,9 +29,9 @@
   const titleInput = document.getElementById('storyTitleInput');
   const pointsSelect = document.getElementById('storyPointsSelect');
   const resetBtn = document.getElementById('resetAllBtn');
-  const syncBtn = document.getElementById('syncSupabaseBtn');
-  const loadHistoryBtn = document.getElementById('loadHistoryBtn');
   const exportBtn = document.getElementById('exportJsonBtn');
+  const importBtn = document.getElementById('importJsonBtn');
+  const fileInput = document.getElementById('fileInput');
 
   // ---------- HELPERS ----------
   function getStatusCounts() {
@@ -61,11 +54,12 @@
     });
     if (historyEvents.length > 50) historyEvents.pop();
     renderHistory();
+    saveToLocalStorage();
   }
 
   function renderHistory() {
     if (historyEvents.length === 0) {
-      historyListEl.innerHTML = `<div class="history-item" style="opacity:0.6;"><span>No activity yet</span></div>`;
+      historyListEl.innerHTML = `<div class="history-item" style="opacity:0.6;"><span>No activity yet — start adding stories!</span></div>`;
       return;
     }
     let html = '';
@@ -79,6 +73,36 @@
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
+  }
+
+  // ---------- LOCAL STORAGE ----------
+  function saveToLocalStorage() {
+    try {
+      const data = {
+        stories: stories,
+        nextId: nextId,
+        historyEvents: historyEvents
+      };
+      localStorage.setItem('scrumflow_data', JSON.stringify(data));
+    } catch (e) {
+      console.warn('Could not save to localStorage:', e);
+    }
+  }
+
+  function loadFromLocalStorage() {
+    try {
+      const stored = localStorage.getItem('scrumflow_data');
+      if (stored) {
+        const data = JSON.parse(stored);
+        stories = data.stories || [];
+        nextId = data.nextId || 1;
+        historyEvents = data.historyEvents || [];
+        return true;
+      }
+    } catch (e) {
+      console.warn('Could not load from localStorage:', e);
+    }
+    return false;
   }
 
   // ---------- RENDER FUNCTIONS ----------
@@ -228,18 +252,22 @@
 
   function resetAll() {
     if (stories.length === 0) return;
-    if (confirm('⚠️ Reset all stories and tasks?')) {
+    if (confirm('⚠️ Reset all stories and tasks? This cannot be undone.')) {
       addHistoryEvent('Reset', `Cleared ${stories.length} items`);
       stories = [];
       nextId = 1;
       renderAll();
+      saveToLocalStorage();
     }
   }
 
-  // ---------- EXPORT ----------
+  // ---------- EXPORT / IMPORT ----------
   function exportJson() {
+    if (stories.length === 0) {
+      alert('No stories to export.');
+      return;
+    }
     const data = {
-      tenant: tenantId,
       exportedAt: new Date().toISOString(),
       stories: stories,
       velocity: calculateVelocity(),
@@ -249,7 +277,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `scrumflow-${tenantId}-${new Date().toISOString().slice(0,10)}.json`;
+    a.download = `scrumflow-export-${new Date().toISOString().slice(0,10)}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -257,84 +285,73 @@
     addHistoryEvent('Export', `Exported ${stories.length} stories`);
   }
 
-  // ---------- SUPABASE INTEGRATION ----------
-  async function syncToSupabase() {
-    if (!supabase) {
-      alert('⚠️ Supabase not configured. Set SUPABASE_URL and SUPABASE_KEY.');
-      return;
-    }
-    try {
-      const payload = {
-        tenant_id: tenantId,
-        action: 'SYNC_SNAPSHOT',
-        details: `Stories: ${stories.length}, velocity: ${calculateVelocity()}`,
-        snapshot: JSON.stringify(stories),
-        created_at: new Date().toISOString()
-      };
-      const { data, error } = await supabase
-        .from('scrum_events')
-        .insert([payload]);
-      if (error) throw error;
-      alert('✅ Synced to Supabase successfully!');
-      addHistoryEvent('Sync', `Snapshot pushed (${stories.length} stories)`);
-    } catch (err) {
-      alert('❌ Sync error: ' + err.message);
-      console.error(err);
-    }
-  }
-
-  async function loadHistoryFromSupabase() {
-    if (!supabase) {
-      alert('⚠️ Supabase not configured.');
-      return;
-    }
-    try {
-      const { data, error } = await supabase
-        .from('scrum_events')
-        .select('*')
-        .eq('tenant_id', tenantId)
-        .order('created_at', { ascending: false })
-        .limit(20);
-      if (error) throw error;
-      if (!data || data.length === 0) {
-        historyListEl.innerHTML = `<div class="history-item" style="opacity:0.6;"><span>No history in Supabase for this tenant.</span></div>`;
-        return;
+  function importJson(file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (!data.stories || !Array.isArray(data.stories)) {
+          alert('Invalid file format. Please export a valid ScrumFlow JSON file.');
+          return;
+        }
+        
+        if (stories.length > 0) {
+          if (!confirm('This will replace all current stories. Continue?')) {
+            return;
+          }
+        }
+        
+        stories = data.stories;
+        // Find the max ID to continue from there
+        let maxId = 0;
+        stories.forEach(s => { if (s.id > maxId) maxId = s.id; });
+        nextId = maxId + 1;
+        
+        if (data.history) {
+          historyEvents = data.history;
+        }
+        
+        renderAll();
+        saveToLocalStorage();
+        addHistoryEvent('Import', `Imported ${stories.length} stories from file`);
+        alert(`✅ Successfully imported ${stories.length} stories!`);
+      } catch (err) {
+        alert('❌ Error importing file: ' + err.message);
       }
-      let html = '';
-      data.forEach(ev => {
-        const time = new Date(ev.created_at).toLocaleTimeString();
-        html += `<div class="history-item"><span>${escapeHtml(ev.action)}: ${escapeHtml(ev.details)}</span><span class="time">${time}</span></div>`;
-      });
-      historyListEl.innerHTML = html;
-      addHistoryEvent('Load', 'Fetched history from Supabase');
-    } catch (err) {
-      alert('❌ Load error: ' + err.message);
-      console.error(err);
-    }
+    };
+    reader.readAsText(file);
   }
 
   // ---------- SEED DEMO DATA ----------
-  function seedDemo() {
-    const demo = [
-      { title: 'User login with OAuth', points: 5 },
-      { title: 'Dashboard analytics', points: 8 },
-      { title: 'Profile picture upload', points: 3 },
-      { title: 'Password reset flow', points: 2 },
-      { title: 'Email notification system', points: 5 },
-    ];
-    demo.forEach((d, index) => {
-      const statuses = ['todo', 'inprogress', 'done'];
-      const status = statuses[index % statuses.length];
-      stories.push({
-        id: nextId++,
-        title: d.title,
-        points: d.points,
-        status: status
-      });
-    });
-    renderAll();
-    addHistoryEvent('Seed', 'Loaded demo stories');
-  }
+  // function seedDemo() {
+  //   // Check if we have saved data
+  //   if (loadFromLocalStorage()) {
+  //     renderAll();
+  //     return;
+  //   }
+    
+  //   // Otherwise seed with demo data
+  //   const demo = [
+  //     { title: 'User login with OAuth', points: 5 },
+  //     { title: 'Dashboard analytics', points: 8 },
+  //     { title: 'Profile picture upload', points: 3 },
+  //     { title: 'Password reset flow', points: 2 },
+  //     { title: 'Email notification system', points: 5 },
+  //   ];
+  //   demo.forEach((d, index) => {
+  //     const statuses = ['todo', 'inprogress', 'done'];
+  //     const status = statuses[index % statuses.length];
+  //     stories.push({
+  //       id: nextId++,
+  //       title: d.title,
+  //       points: d.points,
+  //       status: status
+  //     });
+  //   });
+  //   renderAll();
+  //   addHistoryEvent('Seed', 'Loaded demo stories');
+  //   saveToLocalStorage();
+  // }
 
   // ---------- EVENT LISTENERS ----------
   addBtn.addEventListener('click', () => addStory(titleInput.value, pointsSelect.value));
@@ -347,11 +364,38 @@
   });
 
   resetBtn.addEventListener('click', resetAll);
-  syncBtn.addEventListener('click', syncToSupabase);
-  loadHistoryBtn.addEventListener('click', loadHistoryFromSupabase);
   exportBtn.addEventListener('click', exportJson);
+  
+  importBtn.addEventListener('click', () => {
+    fileInput.click();
+  });
+  
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+      importJson(e.target.files[0]);
+      e.target.value = ''; // Reset file input
+    }
+  });
+
+  // ---------- KEYBOARD SHORTCUTS ----------
+  document.addEventListener('keydown', (e) => {
+    // Ctrl+Shift+R to reset
+    if (e.ctrlKey && e.shiftKey && e.key === 'R') {
+      e.preventDefault();
+      resetAll();
+    }
+    // Ctrl+Shift+E to export
+    if (e.ctrlKey && e.shiftKey && e.key === 'E') {
+      e.preventDefault();
+      exportJson();
+    }
+  });
 
   // ---------- INITIALIZE ----------
   seedDemo();
+
+  console.log('🚀 ScrumFlow Pro initialized successfully!');
+  console.log(`📊 ${stories.length} stories loaded`);
+  console.log('💡 Shortcuts: Ctrl+Shift+R = Reset, Ctrl+Shift+E = Export');
 
 })();
