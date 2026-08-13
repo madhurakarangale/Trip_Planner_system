@@ -1,0 +1,252 @@
+{
+  "users": [
+    {
+      "id": "usr-1",
+      "name": "Madhura Karangale",
+      "email": "madhura@traveler.com",
+      "password": "$2a$10$X8Z1z0L4E/u.6w1yXW7.ceJq13a8N1rU3p5.s7Zk.Y5QyY.k3vK/S",
+      "plainPassword": "password123",
+      "role": "traveler",
+      "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150",
+      "createdAt": "2026-08-01T10:00:00.000Z"
+    },
+    {
+      "id": "usr-2",
+      "name": "System Administrator",
+      "email": "admin@traveler.com",
+      "password": "$2a$10$X8Z1z0L4E/u.6w1yXW7.ceJq13a8N1rU3p5.s7Zk.Y5QyY.k3vK/S",
+      "plainPassword": "admin123",
+      "role": "admin",
+      "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+      "createdAt": "2026-08-01T10:00:00.000Z"
+    },
+    {
+      "id": "usr-3",
+      "name": "John Doe",
+      "email": "john@traveler.com",
+      "password": "$2a$10$X8Z1z0L4E/u.6w1yXW7.ceJq13a8N1rU3p5.s7Zk.Y5QyY.k3vK/S",
+      "plainPassword": "password123",
+      "role": "traveler",
+      "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150",
+      "createdAt": "2026-08-05T14:20:00.000Z"
+    }
+  ],
+  "destinations": [
+    {
+      "id": "dest-1",
+      "name": "Paris",
+      "country": "France",
+      "category": "Culture & Romantic",
+      "description": "The City of Light boasts world-famous landmarks, art museums, elegant fashion, and rich culinary heritage.",
+      "rating": 4.9,
+      "priceRange": "$$$",
+      "estimatedCostPerDay": 220,
+      "vibe": "Romantic",
+      "image": "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&auto=format&fit=crop&q=80",
+      "lat": 48.8566,
+      "lng": 2.3522,
+      "topAttractions": ["Eiffel Tower", "Louvre Museum", "Notre-Dame Cathedral", "Seine River Cruise"]
+    },
+    {
+      "id": "dest-2",
+      "name": "Tokyo",
+      "country": "Japan",
+      "category": "Urban & Culinary",
+      "description": "A vibrant metropolis blending futuristic skyscrapers with historic temples and world-class street food.",
+      "rating": 4.9,
+      "priceRange": "$$$",
+      "estimatedCostPerDay": 250,
+      "vibe": "Modern & Cultural",
+      "image": "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=600&auto=format&fit=crop&q=80",
+      "lat": 35.6762,
+      "lng": 139.6503,
+      "topAttractions": ["Shibuya Crossing", "Senso-ji Temple", "Tokyo Skytree", "Mount Fuji Day Trip"]
+    },
+    {
+      "id": "dest-3",
+      "name": "Bali",
+      "country": "Indonesia",
+      "category": "Tropical & Wellness",
+      "description": "Lush rice terraces, pristine beaches, sacred temples, and serene yoga retreats in paradise.",
+      "rating": 4.8,
+      "priceRange": "$$",
+      "estimatedCostPerDay": 110,
+      "vibe": "Relaxation",
+      "image": "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&auto=format&fit=crop&q=80",
+      "lat": -8.4095,
+      "lng": 115.1889,
+      "topAttractions": ["Ubud Rice Terraces", "Uluwatu Temple", "Nusa Penida Island", "Tegenungan Waterfall"]
+    },
+    {
+      "id": "dest-4",
+      "name": "Swiss Alps",
+      "country": "Switzerland",
+      "category": "Adventure & Nature",
+      "description": "Majestic snow-capped alpine peaks, scenic glacier trains, crystal alpine lakes, and hiking trails.",
+      "rating": 4.9,
+      "priceRange": "$$$$",
+      "estimatedCostPerDay": 320,
+      "vibe": "Adventure",
+      "image": "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?w=600&auto=format&fit=crop&q=80",
+      "lat": 46.5601,
+      "lng": 8.5612,
+      "topAttractions": ["Matterhorn Peak", "Interlaken", "Jungfraujoch Railway", "Lake Geneva"]
+    },
+    {
+      "id": "dest-5",
+      "name": "Rome",
+      "country": "Italy",
+      "category": "Historical & Gastronomy",
+      "description": "Explore ancient ruins, iconic Colosseum, authentic trattorias, and breathtaking Renaissance art.",
+      "rating": 4.7,
+      "priceRange": "$$$",
+      "estimatedCostPerDay": 190,
+      "vibe": "Historical",
+      "image": "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=600&auto=format&fit=crop&q=80",
+      "lat": 41.9028,
+      "lng": 12.4964,
+      "topAttractions": ["Colosseum", "Vatican City", "Trevi Fountain", "Roman Forum"]
+    }
+  ],
+  "trips": [
+    {
+      "id": "trip-101",
+      "userId": "usr-1",
+      "title": "Paris & French Riviera Vacation",
+      "destination": "Paris",
+      "startDate": "2026-09-10",
+      "endDate": "2026-09-20",
+      "budget": 3500,
+      "status": "Upcoming",
+      "notes": "Must visit Eiffel Tower at night and take a day trip to Versailles palace.",
+      "createdAt": "2026-08-10T11:00:00.000Z"
+    },
+    {
+      "id": "trip-102",
+      "userId": "usr-1",
+      "title": "Autumn in Tokyo & Kyoto",
+      "destination": "Tokyo",
+      "startDate": "2026-10-05",
+      "endDate": "2026-10-15",
+      "budget": 4200,
+      "status": "Upcoming",
+      "notes": "Try authentic ramen in Shinjuku and ride bullet train to Kyoto.",
+      "createdAt": "2026-08-11T09:30:00.000Z"
+    },
+    {
+      "id": "trip-103",
+      "userId": "usr-1",
+      "title": "Summer Beach Getaway Bali",
+      "destination": "Bali",
+      "startDate": "2026-06-01",
+      "endDate": "2026-06-10",
+      "budget": 2100,
+      "status": "Completed",
+      "notes": "Relaxing spa days and sunset dining at Jimbaran beach.",
+      "createdAt": "2026-05-15T08:00:00.000Z"
+    }
+  ],
+  "expenses": [
+    {
+      "id": "exp-1",
+      "tripId": "trip-101",
+      "userId": "usr-1",
+      "title": "Flight Ticket (Air France)",
+      "category": "Transport",
+      "amount": 850,
+      "date": "2026-08-10",
+      "notes": "Round trip economy flight booking"
+    },
+    {
+      "id": "exp-2",
+      "tripId": "trip-101",
+      "userId": "usr-1",
+      "title": "Grand Hotel Le Marais Stay",
+      "category": "Stay",
+      "amount": 900,
+      "date": "2026-08-11",
+      "notes": "5 nights deposit paid"
+    },
+    {
+      "id": "exp-3",
+      "tripId": "trip-101",
+      "userId": "usr-1",
+      "title": "Louvre Guided Tour Pass",
+      "category": "Activities",
+      "amount": 120,
+      "date": "2026-08-12",
+      "notes": "Skip the line ticket with audio guide"
+    },
+    {
+      "id": "exp-4",
+      "tripId": "trip-101",
+      "userId": "usr-1",
+      "title": "French Dining Budget",
+      "category": "Food",
+      "amount": 340,
+      "date": "2026-08-12",
+      "notes": "Estimated restaurant & bakery expenses"
+    },
+    {
+      "id": "exp-5",
+      "tripId": "trip-103",
+      "userId": "usr-1",
+      "title": "Ubud Resort Stay",
+      "category": "Stay",
+      "amount": 750,
+      "date": "2026-06-02",
+      "notes": "Luxury pool villa"
+    },
+    {
+      "id": "exp-6",
+      "tripId": "trip-103",
+      "userId": "usr-1",
+      "title": "Scooter Rental & Fuel",
+      "category": "Transport",
+      "amount": 85,
+      "date": "2026-06-03",
+      "notes": "10 days scooter hire"
+    }
+  ],
+  "bookings": [
+    {
+      "id": "bk-1",
+      "tripId": "trip-101",
+      "userId": "usr-1",
+      "serviceType": "Hotel",
+      "serviceName": "Grand Hotel Le Marais",
+      "location": "Paris, France",
+      "bookingDate": "2026-09-10",
+      "amount": 900,
+      "status": "Confirmed",
+      "confirmationCode": "BK-PARIS-8821",
+      "details": "Deluxe Queen Room, Breakfast Included, Free Cancellation"
+    },
+    {
+      "id": "bk-2",
+      "tripId": "trip-101",
+      "userId": "usr-1",
+      "serviceType": "Flight",
+      "serviceName": "Air France AF441 (Direct)",
+      "location": "JFK -> CDG Paris",
+      "bookingDate": "2026-09-10",
+      "amount": 850,
+      "status": "Confirmed",
+      "confirmationCode": "AF-FLIGHT-9921",
+      "details": "Seat 14B, 2x Checked Luggage, Economy Plus"
+    },
+    {
+      "id": "bk-3",
+      "tripId": "trip-101",
+      "userId": "usr-1",
+      "serviceType": "Activity",
+      "serviceName": "Louvre Museum Priority Guided Tour",
+      "location": "Paris, France",
+      "bookingDate": "2026-09-12",
+      "amount": 120,
+      "status": "Confirmed",
+      "confirmationCode": "TR-LOUVRE-3301",
+      "details": "3 Hour Small Group VIP Entry with Expert Historian"
+    }
+  ]
+}
